@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Drawer } from "@heroui/react";
 import Icon from "@/components/dashboard/Icon";
 import NavLinks from "@/components/dashboard/NavLinks";
+import Logo from "@/components/ui/Logo";
 
 // Menu button and slide-in sidebar for small screens
 export default function MobileMenu() {
@@ -19,7 +20,9 @@ export default function MobileMenu() {
           <Drawer.Dialog className="w-72 max-w-[85vw]">
             <Drawer.CloseTrigger aria-label="Close menu" />
             <Drawer.Header>
-              <Drawer.Heading className="text-xl font-semibold tracking-tight">Hishab</Drawer.Heading>
+              <Drawer.Heading className="text-xl font-semibold tracking-tight">
+                <Logo />
+              </Drawer.Heading>
             </Drawer.Header>
             <Drawer.Body>
               <NavLinks onNavigate={() => setIsOpen(false)} />

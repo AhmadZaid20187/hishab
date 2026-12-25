@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
   Button, FieldError, Form, Input, Label, Modal, Spinner, TextField, ToggleButton, ToggleButtonGroup,
+  toast,
 } from "@heroui/react";
 import { createTransaction, updateTransaction } from "@/actions/transactions";
 import CategorySelect from "@/components/categories/CategorySelect";
@@ -42,8 +43,12 @@ export default function TransactionForm({ transaction, categories, onClose }) {
         const result = transaction
           ? await updateTransaction({ id: transaction.id, ...input })
           : await createTransaction(input);
-        if (result?.error) setError(result.error);
-        else onClose();
+        if (result?.error) {
+          setError(result.error);
+          return;
+        }
+        toast.success(transaction ? "Transaction saved." : "Transaction added.");
+        onClose();
       } catch {
         setError("Couldn't reach Hishab. Check your internet and try again.");
       }

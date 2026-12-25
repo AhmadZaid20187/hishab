@@ -116,7 +116,7 @@ export default function BudgetsManager({ month, budgets, availableCategories }) 
               <li key={budget.id} className="min-w-0 rounded-2xl bg-surface p-4">
                 <div className="mb-3 flex items-center gap-3">
                   <CategoryIcon {...budget.category} />
-                  <h2 className="min-w-0 flex-1 truncate font-medium" title={budget.category.name}>
+                  <h2 className="min-w-0 flex-1 font-medium wrap-anywhere">
                     {budget.category.name}
                   </h2>
                   <div className="flex">
@@ -166,6 +166,7 @@ export default function BudgetsManager({ month, budgets, availableCategories }) 
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
         title={`Delete the ${toDelete?.category.name} budget?`}
+        successText="Budget deleted."
         onDelete={() => deleteBudget(toDelete?.id)}
       >
         <p>

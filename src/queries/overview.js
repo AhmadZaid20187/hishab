@@ -1,6 +1,7 @@
 import "server-only";
 import { NO_CATEGORY } from "@/lib/categories";
 import { addMonths } from "@/lib/month";
+import { requireUser } from "@/lib/session";
 import { getTransactionsCollection } from "@/lib/transactions-db";
 import { getCategories } from "@/queries/categories";
 import { getExpensesByCategory } from "@/queries/transactions";
@@ -43,18 +44,19 @@ function getRecent(collection, userId) {
     .toArray();
 }
 
-// Everything the overview page shows for one month ("2026-12"). Pass the id
-// from requireUser(). All amounts are in poisha.
-export async function getOverview(userId, month) {
+// Everything the overview page shows for one month ("2026-12"). All amounts are
+// in poisha.
+export async function getOverview(month) {
+  const { id: userId } = await requireUser();
   const collection = await getTransactionsCollection();
   const firstMonth = addMonths(month, 1 - CHART_MONTHS);
 
   const [allTime, byMonth, byCategory, recent, categories] = await Promise.all([
     getTotalsByType(collection, userId),
     getTotalsByMonth(collection, userId, firstMonth, month),
-    getExpensesByCategory(userId, month),
+    getExpensesByCategory(month),
     getRecent(collection, userId),
-    getCategories(userId),
+    getCategories(),
   ]);
 
   const allTimeTotal = (type) => allTime.find((row) => row._id === type)?.total ?? 0;

@@ -145,6 +145,7 @@ export default function TransactionsManager({ transactions, categories, filters,
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
         title="Delete this transaction?"
+        successText="Transaction deleted."
         onDelete={() => deleteTransaction(toDelete?.id)}
       >
         {toDelete && (

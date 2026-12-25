@@ -9,12 +9,13 @@
 - Transactions (/dashboard/transactions): add and edit in a modal, delete with a confirmation, table on desktop and cards on phones, filters (note, type, category, dates) and page number kept in the URL, 10 per page, loading, empty and no results states. "transactions" collection: amount is a whole number in poisha (1250.50 is 125050), date is a "YYYY-MM-DD" string, categoryId is an ObjectId, index on userId + date + createdAt (src/lib/transactions-db.js). Reads in src/queries/transactions.js, server actions in src/actions/transactions.js, money and date helpers in src/lib/format.js. A category that has transactions can't be deleted. Both delete dialogs use src/components/ui/ConfirmDelete.js
 - Overview (/dashboard): month picker kept in the URL (?month=2026-12, current month in Asia/Dhaka by default), four summary cards with the change from the previous month, spending donut (top 5 and Other categories), income and expenses bars for 6 months, latest 5 transactions, loading and empty states. Totals are worked out by aggregation in src/queries/overview.js and never saved. Parts are in src/components/overview, month helpers in src/lib/month.js. The page is in the src/app/dashboard/(overview) folder so its loading skeleton isn't used by the other pages. Transaction actions also refresh the overview
 - Budgets (/dashboard/budgets): one limit per expense category and month, month picker in the URL, summary (budgeted, spent, remaining), cards with a progress bar and status (normal below 80%, warning 80% to 100%, over above 100%), add and edit in a modal, delete with a confirmation, copy last month's budgets, loading and empty states. "budgets" collection with a unique index on userId + categoryId + month (src/lib/budgets-db.js). Spent is worked out from transactions in src/queries/budgets.js and never saved. Actions in src/actions/budgets.js, status rules in src/lib/budgets.js. The overview lists budgets near or over their limit. A category that has transactions or budgets can't be deleted. All actions call refreshPages() (src/lib/refresh-pages.js). Shared parts (month picker, amount field, panel, summary card) are in src/components/ui
+- Settings (/dashboard/settings): change name, change password (logs out other devices) and delete account (password and a tick box), with Better Auth's updateUser, changePassword and deleteUser. src/lib/auth.js also checks names, refuses to delete without a password and limits delete tries. src/lib/delete-user-data.js removes the user's transactions, budgets and categories; add new collections with a userId there too. Parts are in src/components/settings, messages for Better Auth errors in src/lib/auth-errors.js
+- Landing page (/): headline, three features, a preview made of the real dashboard parts with example amounts (src/components/landing), and Sign up and Log in, or Go to dashboard when logged in
+- Polish: error pages (src/app/error.js, global-error.js, dashboard/error.js), not-found.js, a success toast after every action (src/components/ui/Toaster.js), favicon and icons, page description, darker theme colors for contrast and 40px touch sizes in src/app/globals.css
+- Safety: every query in src/queries calls requireUser() itself and no longer takes a userId
+- Rate limit: Better Auth keeps its counts in the "rateLimit" collection. It only limits in production
+- Logo: src/components/ui/Logo.js shows the app icon beside the name on the landing page, log in, register, sidebar and phone menu
 
 ## Later
 
 - Forgot password and email verification (both need an email sender)
-- Better Auth's rate limit is kept in memory; store it in MongoDB before deploying to Vercel
-
-## Next
-
-- Settings page (still a placeholder)

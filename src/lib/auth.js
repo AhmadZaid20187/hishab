@@ -1,19 +1,57 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { addDefaultCategories } from "@/lib/categories-db";
 import { client, db } from "@/lib/db";
+import { deleteUserData } from "@/lib/delete-user-data";
+import { PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
 
 // Better Auth server config. It reads BETTER_AUTH_SECRET and BETTER_AUTH_URL
-// from .env.local, and saves its data in the "user", "session", "account" and
-// "verification" collections.
+// from .env.local, and saves its data in the "user", "session", "account",
+// "verification" and "rateLimit" collections.
 export const auth = betterAuth({
   // Passing client turns on transactions, so sign up saves everything or nothing
   database: mongodbAdapter(db, { client }),
 
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 8,
+    minPasswordLength: PASSWORD_MIN,
+    maxPasswordLength: PASSWORD_MAX,
+  },
+
+  user: {
+    deleteUser: {
+      enabled: true,
+      // An error here stops the account from being deleted
+      beforeDelete: (user) => deleteUserData(user.id),
+    },
+  },
+
+  rateLimit: {
+    // In MongoDB, so every server shares one count and a restart doesn't reset it.
+    // Better Auth only limits in production, not with "npm run dev".
+    storage: "database",
+    // Better Auth already limits login and password changes like this. Deleting
+    // checks a password too, so it must not be a way to guess it.
+    customRules: { "/delete-user": { window: 10, max: 3 } },
+  },
+
+  hooks: {
+    before: createAuthMiddleware(async (context) => {
+      // Better Auth allows deleting without a password for a day after login
+      if (context.path === "/delete-user" && !context.body?.password) {
+        throw new APIError("BAD_REQUEST", { message: "Enter your password." });
+      }
+      if (context.path === "/update-user" && context.body?.name !== undefined) {
+        const { name } = context.body;
+        if (typeof name !== "string" || !name.trim() || name.length > USER_NAME_MAX) {
+          throw new APIError("BAD_REQUEST", {
+            message: `Enter a name with ${USER_NAME_MAX} characters or fewer.`,
+          });
+        }
+      }
+    }),
   },
 
   databaseHooks: {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { AlertDialog, Button, Spinner } from "@heroui/react";
+import { AlertDialog, Button, Spinner, toast } from "@heroui/react";
 
-function DialogContent({ title, children, onDelete, onClose }) {
+function DialogContent({ title, children, successText, onDelete, onClose }) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -12,8 +12,12 @@ function DialogContent({ title, children, onDelete, onClose }) {
     startTransition(async () => {
       try {
         const result = await onDelete();
-        if (result?.error) setError(result.error);
-        else onClose();
+        if (result?.error) {
+          setError(result.error);
+          return;
+        }
+        toast.success(successText);
+        onClose();
       } catch {
         setError("Couldn't reach Hishab. Check your internet and try again.");
       }
@@ -48,6 +52,7 @@ function DialogContent({ title, children, onDelete, onClose }) {
 }
 
 // Asks before deleting. onDelete runs a server action; its { error } is shown here.
+// successText is shown after it worked.
 export default function ConfirmDelete({ isOpen, onOpenChange, ...content }) {
   return (
     <AlertDialog.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>

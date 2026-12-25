@@ -2,17 +2,19 @@ import "server-only";
 import { getBudgetStatus } from "@/lib/budgets";
 import { getBudgetsCollection } from "@/lib/budgets-db";
 import { NO_CATEGORY } from "@/lib/categories";
+import { requireUser } from "@/lib/session";
 import { getCategories } from "@/queries/categories";
 import { getExpensesByCategory } from "@/queries/transactions";
 
 // One month's budgets with what was spent, in category order A to Z, and the
-// expense categories that don't have a budget yet. Pass the id from requireUser().
-export async function getBudgets(userId, month) {
+// expense categories that don't have a budget yet
+export async function getBudgets(month) {
+  const { id: userId } = await requireUser();
   const collection = await getBudgetsCollection();
   const [rows, expenses, categories] = await Promise.all([
     collection.find({ userId, month }).toArray(),
-    getExpensesByCategory(userId, month),
-    getCategories(userId),
+    getExpensesByCategory(month),
+    getCategories(),
   ]);
 
   const spentById = new Map(expenses.map(({ _id, total }) => [_id.toString(), total]));

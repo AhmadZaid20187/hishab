@@ -58,13 +58,11 @@ export default function CategoriesManager({ categories }) {
                 <p className="text-sm text-muted">{emptyText}</p>
               </div>
             ) : (
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((category) => (
                   <li key={category.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
                     <CategoryIcon icon={category.icon} color={category.color} />
-                    <span className="min-w-0 flex-1 truncate font-medium" title={category.name}>
-                      {category.name}
-                    </span>
+                    <span className="min-w-0 flex-1 font-medium wrap-anywhere">{category.name}</span>
                     <div className="flex">
                       <Button
                         isIconOnly
@@ -107,6 +105,7 @@ export default function CategoriesManager({ categories }) {
         isOpen={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
         title={`Delete ${toDelete?.name}?`}
+        successText="Category deleted."
         onDelete={() => deleteCategory(toDelete?.id)}
       >
         <p>This {toDelete?.type} category will be deleted. You can&apos;t undo this.</p>

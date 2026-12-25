@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Button, Form, Modal, Spinner } from "@heroui/react";
+import { Button, Form, Modal, Spinner, toast } from "@heroui/react";
 import { createBudget, updateBudget } from "@/actions/budgets";
 import CategorySelect from "@/components/categories/CategorySelect";
 import AmountField from "@/components/ui/AmountField";
@@ -32,8 +32,12 @@ export default function BudgetForm({ budget, month, availableCategories, onClose
         const result = budget
           ? await updateBudget({ id: budget.id, categoryId, limit })
           : await createBudget({ month, categoryId, limit });
-        if (result?.error) setError(result.error);
-        else onClose();
+        if (result?.error) {
+          setError(result.error);
+          return;
+        }
+        toast.success(budget ? "Budget saved." : "Budget added.");
+        onClose();
       } catch {
         setError("Couldn't reach Hishab. Check your internet and try again.");
       }

@@ -12,6 +12,42 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* HeroUI's light colours are slightly too pale to read easily. These are the
+   same blue, red and grey, a little darker (at least 4.5:1 on our backgrounds). */
+:root:not(.dark, [data-theme="dark"]) {
+  --accent: #0369e0;
+  --accent-hover: #0259c0;
+  --danger: #d7262b;
+  --danger-hover: #b91f24;
+  --muted: #62626b;
+}
+
+/* On phones, tablets and touch screens everything you tap is at least 40px high */
+@media (width < 64rem), (pointer: coarse) {
+  .button,
+  .toggle-button,
+  .pagination__link,
+  .input,
+  .select__trigger,
+  .search-field__group,
+  .date-input-group,
+  .menu-item,
+  .list-box-item {
+    min-height: 2.5rem;
+  }
+
+  .button--icon-only {
+    min-width: 2.5rem;
+  }
+
+  /* Looks the same (24px), but a tap just next to it counts too */
+  .close-button::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

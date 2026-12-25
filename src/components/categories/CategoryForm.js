@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, FieldError, Form, Input, Label, Modal, Spinner, TextField } from "@heroui/react";
+import { Button, FieldError, Form, Input, Label, Modal, Spinner, TextField, toast } from "@heroui/react";
 import { createCategory, updateCategory } from "@/actions/categories";
 import CategoryIcon from "@/components/categories/CategoryIcon";
 import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_NAME_MAX } from "@/lib/categories";
@@ -24,8 +24,12 @@ export default function CategoryForm({ type, category, onClose }) {
         const result = category
           ? await updateCategory({ id: category.id, name, icon, color })
           : await createCategory({ type, name, icon, color });
-        if (result?.error) setError(result.error);
-        else onClose();
+        if (result?.error) {
+          setError(result.error);
+          return;
+        }
+        toast.success(category ? "Category saved." : "Category added.");
+        onClose();
       } catch {
         setError("Couldn't reach Hishab. Check your internet and try again.");
       }
@@ -88,7 +92,7 @@ export default function CategoryForm({ type, category, onClose }) {
               <label
                 key={option}
                 title={option}
-                className="size-8 cursor-pointer rounded-full ring-focus ring-offset-2 ring-offset-overlay has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-focus"
+                className="size-10 cursor-pointer sm:size-8 rounded-full ring-focus ring-offset-2 ring-offset-overlay has-checked:ring-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-focus"
                 style={{ backgroundColor: hex }}
               >
                 <input

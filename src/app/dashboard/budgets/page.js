@@ -7,9 +7,9 @@ import { getBudgets } from "@/queries/budgets";
 export const metadata = { title: "Budgets" };
 
 export default async function BudgetsPage({ searchParams }) {
-  const user = await requireUser();
+  await requireUser();
   const month = parseMonth(await searchParams);
-  const { budgets, availableCategories } = await getBudgets(user.id, month);
+  const { budgets, availableCategories } = await getBudgets(month);
 
   return (
     <MonthView title="Budgets" description="Limits for your spending." month={month}>

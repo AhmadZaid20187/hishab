@@ -55,13 +55,13 @@ export default function TransactionList({ transactions, onEdit, onDelete }) {
                   <Table.Cell>
                     <div className="flex items-center gap-3">
                       <CategoryIcon {...transaction.category} />
-                      <span className="max-w-40 truncate font-medium" title={transaction.category.name}>
+                      <span className="max-w-40 min-w-28 font-medium wrap-anywhere">
                         {transaction.category.name}
                       </span>
                     </div>
                   </Table.Cell>
                   <Table.Cell>
-                    <p className="max-w-56 truncate text-muted" title={transaction.note}>
+                    <p className="max-w-56 min-w-32 wrap-anywhere text-muted">
                       {transaction.note}
                     </p>
                   </Table.Cell>
@@ -83,7 +83,7 @@ export default function TransactionList({ transactions, onEdit, onDelete }) {
           <li key={transaction.id} className="rounded-2xl bg-surface p-3">
             <div className="flex items-center gap-3">
               <CategoryIcon {...transaction.category} />
-              <p className="min-w-0 flex-1 truncate font-medium">{transaction.category.name}</p>
+              <p className="min-w-0 flex-1 font-medium wrap-anywhere">{transaction.category.name}</p>
               <Amount {...transaction} />
             </div>
             {transaction.note && (

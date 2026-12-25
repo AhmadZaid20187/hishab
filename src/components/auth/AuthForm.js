@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Card, Description, FieldError, Form, Input, Label, Spinner, TextField } from "@heroui/react";
+import { Button, Card, Description, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
+import { getAuthError } from "@/lib/auth-errors";
+import { PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
 
 const TEXT = {
   login: {
@@ -22,16 +24,6 @@ const TEXT = {
     link: { href: "/login", label: "Log in" },
   },
 };
-
-function errorMessage(error) {
-  if (error.code === "INVALID_EMAIL_OR_PASSWORD") return "Wrong email or password.";
-  if (error.code?.startsWith("USER_ALREADY_EXISTS")) {
-    return "An account with this email already exists. Log in instead.";
-  }
-  if (error.status === 429) return "Too many tries. Wait a moment and try again.";
-  if (error.status >= 400 && error.status < 500 && error.message) return error.message;
-  return "Something went wrong. Please try again.";
-}
 
 // One form for /login and /register
 export default function AuthForm({ mode }) {
@@ -52,22 +44,18 @@ export default function AuthForm({ mode }) {
     setError("");
     setIsPending(true);
 
-    try {
-      const result = isRegister
-        ? await authClient.signUp.email({ name: form.get("name").trim(), email, password })
-        : await authClient.signIn.email({ email, password });
-
-      if (result.error) {
-        setError(errorMessage(result.error));
-        setIsPending(false);
-        return;
-      }
-    } catch {
-      setError("Couldn't reach Hishab. Check your internet and try again.");
+    const message = await getAuthError(
+      isRegister
+        ? authClient.signUp.email({ name: form.get("name").trim(), email, password })
+        : authClient.signIn.email({ email, password }),
+    );
+    if (message) {
+      setError(message);
       setIsPending(false);
       return;
     }
 
+    toast.success(isRegister ? "Account created." : "You are logged in.");
     // The button stays in its loading state until the dashboard opens
     router.replace("/dashboard");
     router.refresh();
@@ -88,7 +76,7 @@ export default function AuthForm({ mode }) {
               name="name"
               isRequired
               fullWidth
-              maxLength={60}
+              maxLength={USER_NAME_MAX}
               autoComplete="name"
               validate={(value) => (value && !value.trim() ? "Enter your name." : null)}
             >
@@ -109,13 +97,13 @@ export default function AuthForm({ mode }) {
             type="password"
             isRequired
             fullWidth
-            minLength={isRegister ? 8 : undefined}
-            maxLength={128}
+            minLength={isRegister ? PASSWORD_MIN : undefined}
+            maxLength={PASSWORD_MAX}
             autoComplete={isRegister ? "new-password" : "current-password"}
           >
             <Label>Password</Label>
             <Input variant="secondary" />
-            {isRegister && <Description>At least 8 characters</Description>}
+            {isRegister && <Description>At least {PASSWORD_MIN} characters</Description>}
             <FieldError />
           </TextField>
 
@@ -134,7 +122,7 @@ export default function AuthForm({ mode }) {
 
       <Card.Footer className="justify-center gap-1 text-sm">
         <span className="text-muted">{text.question}</span>
-        <Link href={text.link.href} className="font-medium underline underline-offset-4">
+        <Link href={text.link.href} className="-my-2.5 py-2.5 font-medium underline underline-offset-4">
           {text.link.label}
         </Link>
       </Card.Footer>

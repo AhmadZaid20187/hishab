@@ -5,8 +5,8 @@ import { getCategories } from "@/queries/categories";
 export const metadata = { title: "Categories" };
 
 export default async function CategoriesPage() {
-  const user = await requireUser();
-  const categories = await getCategories(user.id);
+  await requireUser();
+  const categories = await getCategories();
 
   return (
     <>

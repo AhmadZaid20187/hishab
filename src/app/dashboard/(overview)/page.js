@@ -17,7 +17,7 @@ function PanelLink({ href, children }) {
   return (
     <Link
       href={href}
-      className="shrink-0 rounded-lg text-sm font-medium text-accent hover:underline"
+      className="-my-2.5 shrink-0 rounded-lg py-2.5 text-sm font-medium text-accent hover:underline"
     >
       {children}
     </Link>
@@ -25,11 +25,11 @@ function PanelLink({ href, children }) {
 }
 
 export default async function OverviewPage({ searchParams }) {
-  const user = await requireUser();
+  await requireUser();
   const month = parseMonth(await searchParams);
   const [overview, { budgets }] = await Promise.all([
-    getOverview(user.id, month),
-    getBudgets(user.id, month),
+    getOverview(month),
+    getBudgets(month),
   ]);
   const { balance, current, previous, months, spending, recent } = overview;
 

@@ -23,7 +23,7 @@ export default function BudgetAlerts({ budgets }) {
         <li key={budget.id} className="flex min-w-0 gap-3">
           <CategoryIcon {...budget.category} />
           <div className="min-w-0 flex-1">
-            <h3 className="truncate font-medium" title={budget.category.name}>
+            <h3 className="font-medium wrap-anywhere">
               {budget.category.name}
             </h3>
             <BudgetProgress {...budget} />

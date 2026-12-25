@@ -9,7 +9,7 @@ export default function RecentTransactions({ transactions }) {
         <li key={id} className="flex items-center gap-3">
           <CategoryIcon {...category} />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{category.name}</p>
+            <p className="font-medium wrap-anywhere">{category.name}</p>
             <p className="truncate text-sm text-muted">
               {formatDate(date)}
               {note && ` · ${note}`}

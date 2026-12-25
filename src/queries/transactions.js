@@ -1,5 +1,6 @@
 import "server-only";
 import { ObjectId } from "mongodb";
+import { requireUser } from "@/lib/session";
 import { getTransactionsCollection } from "@/lib/transactions-db";
 
 const PAGE_SIZE = 10;
@@ -9,9 +10,12 @@ function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// One page of a user's transactions, newest first. Pass the id from
-// requireUser() and filters from parseFilters().
-export async function getTransactions(userId, filters, requestedPage) {
+// Each query finds the user itself, so a page can't ask for someone else's data
+
+// One page of the signed-in user's transactions, newest first. filters come from
+// parseFilters().
+export async function getTransactions(filters, requestedPage) {
+  const { id: userId } = await requireUser();
   const collection = await getTransactionsCollection();
 
   const where = { userId };
@@ -53,9 +57,10 @@ export async function getTransactions(userId, filters, requestedPage) {
   };
 }
 
-// What a user spent in one month ("2026-12") in each category, biggest first:
+// What the signed-in user spent in one month ("2026-12") in each category, biggest first:
 // [{ _id: categoryId, total }]
-export async function getExpensesByCategory(userId, month) {
+export async function getExpensesByCategory(month) {
+  const { id: userId } = await requireUser();
   const collection = await getTransactionsCollection();
   return collection
     .aggregate([

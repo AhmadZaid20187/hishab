@@ -1,8 +1,10 @@
 import "server-only";
 import { CATEGORY_COLLATION, getCategoriesCollection } from "@/lib/categories-db";
+import { requireUser } from "@/lib/session";
 
-// All of one user's categories, A to Z. Pass the id from requireUser().
-export async function getCategories(userId) {
+// All of the signed-in user's categories, A to Z
+export async function getCategories() {
+  const { id: userId } = await requireUser();
   const collection = await getCategoriesCollection();
   const categories = await collection
     .find({ userId })

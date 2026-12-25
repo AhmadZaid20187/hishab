@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import Toaster from "@/components/ui/Toaster";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,8 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: { default: "Hishab", template: "%s | Hishab" },
-  description: "Hishab",
+  title: { default: "Hishab: know where your money goes", template: "%s | Hishab" },
+  applicationName: "Hishab",
+  description:
+    "Hishab is a personal finance app for tracking income and expenses, setting monthly budgets and seeing where your money goes, in taka.",
 };
 
 export default function RootLayout({ children }) {
@@ -22,7 +25,10 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

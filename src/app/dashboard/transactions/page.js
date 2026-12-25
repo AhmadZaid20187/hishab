@@ -7,13 +7,13 @@ import { getTransactions } from "@/queries/transactions";
 export const metadata = { title: "Transactions" };
 
 export default async function TransactionsPage({ searchParams }) {
-  const user = await requireUser();
+  await requireUser();
   const params = await searchParams;
   const filters = parseFilters(params);
 
   const [categories, result] = await Promise.all([
-    getCategories(user.id),
-    getTransactions(user.id, filters, parsePage(params)),
+    getCategories(),
+    getTransactions(filters, parsePage(params)),
   ]);
 
   return <TransactionsManager categories={categories} filters={filters} {...result} />;
