@@ -46,8 +46,18 @@ export default function PrivacyPage() {
           <List>
             <li>
               <strong className="font-medium">Your account:</strong> your name, your email address and
-              your password. The password is saved scrambled (hashed), so nobody can read it, not even
-              us.
+              your password, if you have one. The password is saved scrambled (hashed), so nobody can
+              read it, not even us.
+            </li>
+            <li>
+              <strong className="font-medium">From Google:</strong> if you continue with Google or
+              connect it, Google shares your name, email address, the address of your profile picture
+              and the ID of your Google account. Hishab saves these with the login tokens that Google
+              gives. It can&apos;t see your Google password, your emails or your contacts.
+            </li>
+            <li>
+              <strong className="font-medium">Password links:</strong> when you ask for a link to set a
+              password, the link and its end time. It works once, for 1 hour.
             </li>
             <li>
               <strong className="font-medium">What you add:</strong> your transactions (type, amount,
@@ -75,7 +85,8 @@ export default function PrivacyPage() {
 
         <Section title="In your browser">
           <p>
-            Hishab uses one cookie, which keeps you logged in. You are logged out if you don&apos;t
+            Hishab uses one cookie, which keeps you logged in. While you log in with Google, a second
+            one protects that login. It ends after a few minutes. You are logged out if you don&apos;t
             use Hishab for about 7 days. When you log in or out, a small entry in your browser&apos;s
             storage tells your other open Hishab tabs. It holds no name, email or money details.
           </p>
@@ -90,6 +101,15 @@ export default function PrivacyPage() {
             <li>
               <strong className="font-medium">Vercel</strong> hosts the website. Every visit goes
               through it, so it handles your IP address and the data you send.
+            </li>
+            <li>
+              <strong className="font-medium">Google</strong> is used only if you choose to log in with
+              it. It then knows that you use Hishab.
+            </li>
+            <li>
+              <strong className="font-medium">Gmail</strong>, also from Google, sends the emails with a
+              link to set a password. It handles your email address and the email, and a copy stays in
+              the Gmail account of the person who runs Hishab.
             </li>
           </List>
           <p>Your data is not sent to any other company.</p>
@@ -110,8 +130,12 @@ export default function PrivacyPage() {
           <p>
             To delete everything, open Settings and choose Delete account. This removes your account,
             transactions, categories, budgets and login records from the database right away. It
-            can&apos;t be undone. Until then your data is kept, including records of old logins that
-            ended without logging out.
+            can&apos;t be undone. If you used Google, you can also remove Hishab in the settings of your
+            Google account.
+          </p>
+          <p>
+            Until you delete your account, your data is kept, including records of old logins that ended
+            without logging out.
           </p>
         </Section>
 

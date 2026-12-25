@@ -25,6 +25,12 @@ const keepDemoFresh = cache(async (user) => {
   }
 });
 
+// For the pages where people log in. Demo visitors can stay, to get their own account.
+export async function redirectIfLoggedIn() {
+  const session = await getSession();
+  if (session && !isDemoUser(session.user)) redirect("/dashboard");
+}
+
 // The signed-in user, or a redirect to /login. Call this in every private page.
 export async function requireUser() {
   const session = await getSession();

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Description, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import GoogleButton from "@/components/auth/GoogleButton";
 import { authClient } from "@/lib/auth-client";
 import { getAuthError } from "@/lib/auth-errors";
 import { PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
@@ -25,10 +26,11 @@ const TEXT = {
   },
 };
 
-// One form for /login and /register
-export default function AuthForm({ mode }) {
+// One form for /login and /register. googleError is the message after a Google
+// login that failed.
+export default function AuthForm({ mode, hasGoogle, hasReset = false, googleError = "" }) {
   const router = useRouter();
-  const [error, setError] = useState("");
+  const [error, setError] = useState(googleError);
   const [isPending, setIsPending] = useState(false);
   const isRegister = mode === "register";
   const text = TEXT[mode];
@@ -69,6 +71,16 @@ export default function AuthForm({ mode }) {
       </Card.Header>
 
       <Card.Content>
+        {hasGoogle && (
+          <>
+            <GoogleButton fullWidth callbackURL="/dashboard" errorCallbackURL="/login">
+              Continue with Google
+            </GoogleButton>
+            <p className="my-4 flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+              or
+            </p>
+          </>
+        )}
         {/* method="post" keeps the password out of the URL if JavaScript hasn't loaded */}
         <Form method="post" className="flex flex-col gap-4" onSubmit={handleSubmit}>
           {isRegister && (
@@ -106,6 +118,15 @@ export default function AuthForm({ mode }) {
             {isRegister && <Description>At least {PASSWORD_MIN} characters</Description>}
             <FieldError />
           </TextField>
+
+          {hasReset && (
+            <Link
+              href="/forgot-password"
+              className="-my-2.5 self-start py-2.5 text-sm underline underline-offset-4"
+            >
+              Forgot password?
+            </Link>
+          )}
 
           {error && (
             <p role="alert" className="text-sm text-danger">

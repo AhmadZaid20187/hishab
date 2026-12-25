@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertDialog, Button, Checkbox, Form, Spinner, toast } from "@heroui/react";
+import { AlertDialog, Button, Checkbox, FieldError, Form, Input, Label, Spinner, TextField, toast } from "@heroui/react";
+import GoogleButton from "@/components/auth/GoogleButton";
 import PasswordField from "@/components/settings/PasswordField";
 import { authClient } from "@/lib/auth-client";
 import { getAuthError } from "@/lib/auth-errors";
+import { LOGIN_TOO_OLD } from "@/lib/user";
 
-function DeleteForm({ email, isPending, setIsPending, onClose }) {
+// Users without a password type their email instead, and must have logged in just
+// now. The server checks both (see auth.js).
+function DeleteForm({ email, hasPassword, hasGoogle, isPending, setIsPending, onClose }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [typedEmail, setTypedEmail] = useState("");
   const [isSure, setIsSure] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,7 +24,9 @@ function DeleteForm({ email, isPending, setIsPending, onClose }) {
     setError("");
     setIsPending(true);
 
-    const message = await getAuthError(authClient.deleteUser({ password }));
+    const message = await getAuthError(
+      authClient.deleteUser(hasPassword ? { password } : { confirmEmail: typedEmail }),
+    );
     if (message) {
       setError(message);
       setIsPending(false);
@@ -42,13 +49,29 @@ function DeleteForm({ email, isPending, setIsPending, onClose }) {
           This deletes the account {email} with all its transactions, budgets and categories. You
           can&apos;t undo this.
         </p>
-        <PasswordField
-          label="Your password"
-          autoComplete="current-password"
-          autoFocus
-          value={password}
-          onChange={setPassword}
-        />
+        {hasPassword ? (
+          <PasswordField
+            label="Your password"
+            autoComplete="current-password"
+            autoFocus
+            value={password}
+            onChange={setPassword}
+          />
+        ) : (
+          <TextField
+            type="email"
+            isRequired
+            fullWidth
+            autoFocus
+            autoComplete="off"
+            value={typedEmail}
+            onChange={setTypedEmail}
+          >
+            <Label>Type your email to confirm</Label>
+            <Input variant="secondary" />
+            <FieldError />
+          </TextField>
+        )}
         <Checkbox variant="secondary" isSelected={isSure} onChange={setIsSure}>
           <Checkbox.Content>
             <Checkbox.Control className="border border-muted">
@@ -63,6 +86,17 @@ function DeleteForm({ email, isPending, setIsPending, onClose }) {
           {error}
         </p>
       )}
+      {error === LOGIN_TOO_OLD && hasGoogle && (
+        <div className="pt-3 pb-4">
+          <GoogleButton
+            size="sm"
+            callbackURL="/dashboard/settings"
+            errorCallbackURL="/dashboard/settings"
+          >
+            Log in again with Google
+          </GoogleButton>
+        </div>
+      )}
       <AlertDialog.Footer>
         <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
           Cancel
@@ -76,7 +110,7 @@ function DeleteForm({ email, isPending, setIsPending, onClose }) {
   );
 }
 
-export default function DeleteAccount({ email }) {
+export default function DeleteAccount({ email, hasPassword, hasGoogle }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
@@ -90,6 +124,8 @@ export default function DeleteAccount({ email }) {
           <AlertDialog.Dialog className="sm:max-w-md">
             <DeleteForm
               email={email}
+              hasPassword={hasPassword}
+              hasGoogle={hasGoogle}
               isPending={isPending}
               setIsPending={setIsPending}
               onClose={() => setIsOpen(false)}

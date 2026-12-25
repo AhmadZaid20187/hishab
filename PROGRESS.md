@@ -20,7 +20,9 @@
 - README.md, with the live link and public/hishab-overview.png
 - Landing page: header links, GitHub footer link, shorter preview on phones, and a share card (src/app/opengraph-image.png, metadata in src/app/layout.js, live address from BETTER_AUTH_URL)
 - Overview: 2x2 summary cards on phones, and the two chart cards fill their height on desktop
+- Google login: buttons on /login, /register and Settings (src/components/auth/GoogleButton.js), keys in src/lib/google.js, provider in src/lib/auth.js. requireLocalEmailVerified stays on, so an existing account with an unverified email must connect Google in Settings. Messages for ?error= are in src/lib/auth-errors.js. Google-only users set a password by email and delete their account by typing their email within 10 minutes of logging in (checkDelete in auth.js). Demo visitors may use only the Google login and callback paths
+- Forgot password: /forgot-password and /reset-password, Gmail through nodemailer (src/lib/email.js), sent with after() and at most 3 working links per account (src/lib/password-reset.js). A reset logs out all devices and marks the email as verified. The pages leave the demo first, because its account can't use these requests. Login pages call redirectIfLoggedIn() themselves, not in the layout
 
 ## Later
 
-- Forgot password and email verification (both need an email sender)
+- Verify the email of new password users (the email sender is ready)

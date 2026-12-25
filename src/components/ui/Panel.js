@@ -10,7 +10,9 @@ export default function Panel({ title, description, action, fill = false, childr
         </div>
         {action}
       </div>
-      <div className={`mt-4 ${fill ? "flex flex-1 flex-col" : ""}`}>{children}</div>
+      {children && (
+        <div className={`mt-4 ${fill ? "flex flex-1 flex-col" : ""}`}>{children}</div>
+      )}
     </section>
   );
 }
