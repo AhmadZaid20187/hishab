@@ -6,11 +6,13 @@ import { z } from "zod";
 import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_NAME_MAX, CATEGORY_TYPES } from "@/lib/categories";
 import { getCategoriesCollection } from "@/lib/categories-db";
 import { requireUser } from "@/lib/session";
+import { getTransactionsCollection } from "@/lib/transactions-db";
+import { idSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId sent by the browser is never used.
 // Each action returns { ok: true } or { error: "message for the user" }.
 
-const idSchema = z.string().regex(/^[a-f\d]{24}$/i, "This category is not valid.");
+const categoryId = idSchema("This category is not valid.");
 
 const detailsSchema = z.object({
   name: z
@@ -31,7 +33,7 @@ const createSchema = detailsSchema.extend({
 });
 
 // No type here: it can't be changed after a category is created
-const updateSchema = detailsSchema.extend({ id: idSchema });
+const updateSchema = detailsSchema.extend({ id: categoryId });
 
 const MONGO_DUPLICATE_KEY = 11000;
 
@@ -83,13 +85,23 @@ export async function updateCategory(input) {
 
 export async function deleteCategory(id) {
   const user = await requireUser();
-  const parsed = idSchema.safeParse(id);
+  const parsed = categoryId.safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  const _id = new ObjectId(parsed.data);
   try {
+    // A category in use can't be deleted, so no transaction loses its category
+    const transactions = await getTransactionsCollection();
+    const count = await transactions.countDocuments({ userId: user.id, categoryId: _id });
+    if (count > 0) {
+      return {
+        error: `This category has ${count} ${count === 1 ? "transaction" : "transactions"}, so it can't be deleted. Move them to another category or delete them first.`,
+      };
+    }
+
     const collection = await getCategoriesCollection();
     // Deleting one that is already gone counts as done
-    await collection.deleteOne({ _id: new ObjectId(parsed.data), userId: user.id });
+    await collection.deleteOne({ _id, userId: user.id });
   } catch (error) {
     console.error("Deleting a category failed:", error);
     return { error: "Couldn't delete the category. Please try again." };

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { AlertDialog, Button, Modal } from "@heroui/react";
+import { Button, Modal } from "@heroui/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { deleteCategory } from "@/actions/categories";
 import CategoryForm from "@/components/categories/CategoryForm";
 import CategoryIcon from "@/components/categories/CategoryIcon";
-import DeleteCategoryDialog from "@/components/categories/DeleteCategoryDialog";
+import ConfirmDelete from "@/components/ui/ConfirmDelete";
 
 const SECTIONS = [
   { type: "expense", title: "Expense", emptyText: "Add one to group what you spend." },
@@ -101,15 +102,15 @@ export default function CategoriesManager({ categories }) {
         </Modal.Container>
       </Modal.Backdrop>
 
-      <AlertDialog.Backdrop isOpen={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialog.Container>
-          <AlertDialog.Dialog className="sm:max-w-md">
-            {toDelete && (
-              <DeleteCategoryDialog category={toDelete} onClose={() => setIsDeleteOpen(false)} />
-            )}
-          </AlertDialog.Dialog>
-        </AlertDialog.Container>
-      </AlertDialog.Backdrop>
+      {/* "?." matters: the React Compiler reads the id while rendering */}
+      <ConfirmDelete
+        isOpen={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title={`Delete ${toDelete?.name}?`}
+        onDelete={() => deleteCategory(toDelete?.id)}
+      >
+        <p>This {toDelete?.type} category will be deleted. You can&apos;t undo this.</p>
+      </ConfirmDelete>
     </div>
   );
 }

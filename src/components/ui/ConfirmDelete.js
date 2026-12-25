@@ -2,10 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { AlertDialog, Button, Spinner } from "@heroui/react";
-import { deleteCategory } from "@/actions/categories";
 
-// The inside of the delete confirmation
-export default function DeleteCategoryDialog({ category, onClose }) {
+function DialogContent({ title, children, onDelete, onClose }) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -13,7 +11,7 @@ export default function DeleteCategoryDialog({ category, onClose }) {
     setError("");
     startTransition(async () => {
       try {
-        const result = await deleteCategory(category.id);
+        const result = await onDelete();
         if (result?.error) setError(result.error);
         else onClose();
       } catch {
@@ -26,10 +24,10 @@ export default function DeleteCategoryDialog({ category, onClose }) {
     <>
       <AlertDialog.Header>
         <AlertDialog.Icon status="danger" />
-        <AlertDialog.Heading className="break-words">Delete {category.name}?</AlertDialog.Heading>
+        <AlertDialog.Heading className="break-words">{title}</AlertDialog.Heading>
       </AlertDialog.Header>
       <AlertDialog.Body>
-        <p>This {category.type} category will be deleted. You can&apos;t undo this.</p>
+        {children}
         {error && (
           <p role="alert" className="pt-2 text-sm text-danger">
             {error}
@@ -46,5 +44,18 @@ export default function DeleteCategoryDialog({ category, onClose }) {
         </Button>
       </AlertDialog.Footer>
     </>
+  );
+}
+
+// Asks before deleting. onDelete runs a server action; its { error } is shown here.
+export default function ConfirmDelete({ isOpen, onOpenChange, ...content }) {
+  return (
+    <AlertDialog.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
+      <AlertDialog.Container>
+        <AlertDialog.Dialog className="sm:max-w-md">
+          <DialogContent {...content} onClose={() => onOpenChange(false)} />
+        </AlertDialog.Dialog>
+      </AlertDialog.Container>
+    </AlertDialog.Backdrop>
   );
 }
