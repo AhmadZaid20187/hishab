@@ -1,7 +1,7 @@
 "use server";
 
 import { ObjectId } from "mongodb";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CATEGORY_TYPES } from "@/lib/categories";
 import { getCategoriesCollection } from "@/lib/categories-db";
@@ -37,6 +37,13 @@ const updateSchema = createSchema.extend({ id: transactionId });
 const SAVE_ERROR = { error: "Couldn't save the transaction. Please try again." };
 const CATEGORY_ERROR = { error: "Choose one of your categories for this type." };
 
+// Shows the change on the page the user is on, and drops any copy of the
+// overview the browser has kept, because its totals have changed too.
+function refreshPages() {
+  revalidatePath("/dashboard");
+  refresh();
+}
+
 // The category must be this user's own and have the transaction's type
 async function isCategoryAllowed(userId, categoryId, type) {
   const categories = await getCategoriesCollection();
@@ -67,7 +74,7 @@ export async function createTransaction(input) {
     return SAVE_ERROR;
   }
 
-  refresh();
+  refreshPages();
   return { ok: true };
 }
 
@@ -91,7 +98,7 @@ export async function updateTransaction(input) {
     return SAVE_ERROR;
   }
 
-  refresh();
+  refreshPages();
   return { ok: true };
 }
 
@@ -109,6 +116,6 @@ export async function deleteTransaction(id) {
     return { error: "Couldn't delete the transaction. Please try again." };
   }
 
-  refresh();
+  refreshPages();
   return { ok: true };
 }

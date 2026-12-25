@@ -40,6 +40,28 @@ export function formatMoney(amount) {
   return `${amount < 0 ? "-" : ""}৳${groupTaka.format(Number(taka))}.${poisha}`;
 }
 
+// Short, for chart axes: 15000000 -> "৳1.5L". K is thousand, L lakh, Cr crore.
+export function formatMoneyShort(amount) {
+  const taka = Math.abs(amount) / 100; // only shown, never added up or saved
+  const [size, unit] =
+    taka >= 1e7 ? [1e7, "Cr"] : taka >= 1e5 ? [1e5, "L"] : taka >= 1e3 ? [1e3, "K"] : [1, ""];
+  const number = Number((taka / size).toFixed(2));
+  return `${amount < 0 ? "-" : ""}৳${groupTaka.format(number)}${unit}`;
+}
+
+// ---------- Percentages ----------
+
+const percent = new Intl.NumberFormat("en-IN", {
+  style: "percent",
+  maximumFractionDigits: 1,
+  signDisplay: "negative", // "0%", never "-0%"
+});
+
+// 0.256 -> "25.6%"
+export function formatPercent(ratio) {
+  return percent.format(ratio);
+}
+
 // ---------- Dates ----------
 
 export const MIN_DATE = "1900-01-01";
