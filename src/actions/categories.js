@@ -1,0 +1,100 @@
+"use server";
+
+import { ObjectId } from "mongodb";
+import { refresh } from "next/cache";
+import { z } from "zod";
+import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_NAME_MAX, CATEGORY_TYPES } from "@/lib/categories";
+import { getCategoriesCollection } from "@/lib/categories-db";
+import { requireUser } from "@/lib/session";
+
+// Zod drops unknown fields, so a userId sent by the browser is never used.
+// Each action returns { ok: true } or { error: "message for the user" }.
+
+const idSchema = z.string().regex(/^[a-f\d]{24}$/i, "This category is not valid.");
+
+const detailsSchema = z.object({
+  name: z
+    .string("Enter a name.")
+    .transform((name) => name.normalize("NFC").replace(/\s+/g, " ").trim())
+    .pipe(
+      z
+        .string()
+        .min(1, "Enter a name.")
+        .max(CATEGORY_NAME_MAX, `Use ${CATEGORY_NAME_MAX} characters or fewer.`),
+    ),
+  icon: z.enum(CATEGORY_ICONS, "Choose an icon."),
+  color: z.enum(Object.keys(CATEGORY_COLORS), "Choose a color."),
+});
+
+const createSchema = detailsSchema.extend({
+  type: z.enum(CATEGORY_TYPES, "Choose income or expense."),
+});
+
+// No type here: it can't be changed after a category is created
+const updateSchema = detailsSchema.extend({ id: idSchema });
+
+const MONGO_DUPLICATE_KEY = 11000;
+
+function saveError(error, name) {
+  if (error?.code === MONGO_DUPLICATE_KEY) {
+    return { error: `You already have a category called "${name}" here. Choose another name.` };
+  }
+  console.error("Saving a category failed:", error);
+  return { error: "Couldn't save the category. Please try again." };
+}
+
+export async function createCategory(input) {
+  const user = await requireUser();
+  const parsed = createSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const { name, type, icon, color } = parsed.data;
+  try {
+    const collection = await getCategoriesCollection();
+    await collection.insertOne({ userId: user.id, name, type, icon, color, createdAt: new Date() });
+  } catch (error) {
+    return saveError(error, name);
+  }
+
+  refresh();
+  return { ok: true };
+}
+
+export async function updateCategory(input) {
+  const user = await requireUser();
+  const parsed = updateSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const { id, name, icon, color } = parsed.data;
+  try {
+    const collection = await getCategoriesCollection();
+    const result = await collection.updateOne(
+      { _id: new ObjectId(id), userId: user.id },
+      { $set: { name, icon, color } },
+    );
+    if (result.matchedCount === 0) return { error: "This category no longer exists." };
+  } catch (error) {
+    return saveError(error, name);
+  }
+
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteCategory(id) {
+  const user = await requireUser();
+  const parsed = idSchema.safeParse(id);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  try {
+    const collection = await getCategoriesCollection();
+    // Deleting one that is already gone counts as done
+    await collection.deleteOne({ _id: new ObjectId(parsed.data), userId: user.id });
+  } catch (error) {
+    console.error("Deleting a category failed:", error);
+    return { error: "Couldn't delete the category. Please try again." };
+  }
+
+  refresh();
+  return { ok: true };
+}
