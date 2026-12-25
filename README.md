@@ -3,9 +3,9 @@
 Hishab is a personal finance app. You save your income and expenses in taka, set monthly budgets,
 and see where your money goes, month by month.
 
-**Live app:** [ADD YOUR LIVE LINK]
+**Live app:** https://hishab-save.vercel.app
 
-**Screenshot:** [ADD YOUR SCREENSHOT]
+![The Hishab overview page with summary cards, spending by category, and income and expenses for 6 months](public/hishab-overview.png)
 
 You can try it without an account: press **Try demo** on the home page. The demo is read-only and
 uses sample data.

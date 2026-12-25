@@ -55,12 +55,13 @@ export default async function OverviewPage({ searchParams }) {
     <MonthView title="Overview" description="Your money at a glance." month={month}>
       <SummaryCards balance={balance} current={current} previous={previous} />
       <div className="grid gap-4 xl:grid-cols-2">
-        <Panel title="Spending by category" description={formatMonth(month)}>
-          <SpendingChart spending={spending} month={month} />
+        <Panel title="Spending by category" description={formatMonth(month)} fill>
+          <SpendingChart spending={spending} month={month} stackFrom="xl" />
         </Panel>
         <Panel
           title="Income and expenses"
           description={`${formatMonth(months[0].month)} to ${formatMonth(month)}`}
+          fill
         >
           <IncomeExpenseChart months={months} />
         </Panel>

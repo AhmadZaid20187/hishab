@@ -17,10 +17,10 @@
 - Logo: src/components/ui/Logo.js shows the app icon beside the name on the landing page, log in, register, sidebar and phone menu
 - Ready for Vercel: public /privacy page (src/app/privacy/page.js) linked from the landing page and register, no localhost URLs in the code, Better Auth reads BETTER_AUTH_URL and BETTER_AUTH_SECRET, and .env.example lists names only
 - Demo mode: Try demo buttons (src/components/demo) call src/app/api/demo/route.js, which logs in to the account in DEMO_EMAIL and DEMO_PASSWORD. Read-only: every action returns DEMO_ERROR (src/lib/demo.js), and src/lib/auth.js allows only log in, sign up and log out. A new action must have the same isDemoUser() check. Sample data is in src/lib/demo-data.js, created by scripts/seed-demo.mjs and renewed by requireUser() in a new month
-- README.md
+- README.md, with the live link and public/hishab-overview.png
 - Landing page: header links, GitHub footer link, shorter preview on phones, and a share card (src/app/opengraph-image.png, metadata in src/app/layout.js, live address from BETTER_AUTH_URL)
+- Overview: 2x2 summary cards on phones, and the two chart cards fill their height on desktop
 
 ## Later
 
-- Add the live link and a screenshot to README.md
 - Forgot password and email verification (both need an email sender)

@@ -27,7 +27,7 @@ function MonthTooltip({ active, payload }) {
 export default function IncomeExpenseChart({ months }) {
   if (months.every(({ income, expense }) => income === 0 && expense === 0)) {
     return (
-      <p className="flex min-h-52 items-center justify-center text-center text-sm text-muted">
+      <p className="flex min-h-52 flex-1 items-center justify-center text-center text-sm text-muted">
         No income or expenses in these 6 months.
       </p>
     );
@@ -44,8 +44,9 @@ export default function IncomeExpenseChart({ months }) {
         ))}
       </ul>
 
-      <div className="mt-3 h-56">
-        <ResponsiveContainer>
+      {/* Grows when the card next to it is taller */}
+      <div className="relative mt-3 min-h-56 flex-1">
+        <ResponsiveContainer className="absolute inset-0">
           <BarChart
             data={months}
             barGap={2}

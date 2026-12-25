@@ -24,12 +24,18 @@ function SpendingTooltip({ active, payload }) {
   );
 }
 
-// stacked keeps the list under the donut on wide screens, for a tall, narrow card
-export default function SpendingChart({ spending, month, stacked = false }) {
+// The list is under the donut on phones, then beside it, and under it again from
+// the screen size where another card sits next to this one
+const STACK_CLASSES = {
+  md: "md:flex-col md:justify-center md:gap-4 md:*:flex-none",
+  xl: "xl:flex-col xl:justify-center xl:gap-4 xl:*:flex-none",
+};
+
+export default function SpendingChart({ spending, month, stackFrom }) {
   const total = spending.reduce((sum, { amount }) => sum + amount, 0);
   if (total === 0) {
     return (
-      <p className="flex min-h-52 items-center justify-center text-center text-sm text-muted">
+      <p className="flex min-h-52 flex-1 items-center justify-center text-center text-sm text-muted">
         No expenses in {formatMonth(month)}.
       </p>
     );
@@ -43,7 +49,7 @@ export default function SpendingChart({ spending, month, stacked = false }) {
 
   return (
     <div
-      className={`flex flex-col items-center gap-4 sm:flex-row sm:gap-5 ${stacked ? "md:flex-col md:gap-4" : ""}`}
+      className={`flex flex-1 flex-col items-center gap-4 sm:flex-row sm:gap-5 ${STACK_CLASSES[stackFrom]}`}
     >
       {/* Hidden from screen readers: the list has the same numbers */}
       <div aria-hidden="true" className="relative size-40 shrink-0">
@@ -71,7 +77,7 @@ export default function SpendingChart({ spending, month, stacked = false }) {
         </ResponsiveContainer>
       </div>
 
-      <ul className={`flex w-full min-w-0 flex-1 flex-col gap-2.5 text-sm ${stacked ? "md:flex-none" : ""}`}>
+      <ul className="flex w-full min-w-0 flex-1 flex-col gap-2.5 text-sm">
         {slices.map(({ id, name, fill, amount, share }) => (
           <li key={id} className="flex items-center gap-2">
             <span
