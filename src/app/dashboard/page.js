@@ -1,19 +1,17 @@
-import SignOutButton from "@/components/auth/SignOutButton";
+import PlaceholderPage from "@/components/dashboard/PlaceholderPage";
 import { requireUser } from "@/lib/session";
 
-export const metadata = { title: "Dashboard" };
+export const metadata = { title: "Overview" };
 
-// Placeholder: shows who is signed in until the first real feature
-export default async function DashboardPage() {
-  const user = await requireUser();
+export default async function OverviewPage() {
+  await requireUser();
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-12">
-      <div>
-        <h1 className="text-2xl font-semibold">Hello, {user.name}</h1>
-        <p className="text-muted">Signed in as {user.email}</p>
-      </div>
-      <SignOutButton />
-    </main>
+    <PlaceholderPage
+      title="Overview"
+      description="Your money at a glance."
+      emptyTitle="Nothing to show yet"
+      emptyText="Your balance, income and spending will appear here."
+    />
   );
 }

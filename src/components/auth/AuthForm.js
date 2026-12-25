@@ -7,38 +7,38 @@ import { Button, Card, Description, FieldError, Form, Input, Label, Spinner, Tex
 import { authClient } from "@/lib/auth-client";
 
 const TEXT = {
-  signin: {
-    title: "Sign in",
+  login: {
+    title: "Log in",
     description: "Welcome back. Enter your email and password.",
-    button: "Sign in",
+    button: "Log in",
     question: "New to Hishab?",
-    link: { href: "/signup", label: "Create an account" },
+    link: { href: "/register", label: "Create an account" },
   },
-  signup: {
+  register: {
     title: "Create account",
     description: "Set up your Hishab account.",
     button: "Create account",
     question: "Already have an account?",
-    link: { href: "/signin", label: "Sign in" },
+    link: { href: "/login", label: "Log in" },
   },
 };
 
 function errorMessage(error) {
   if (error.code === "INVALID_EMAIL_OR_PASSWORD") return "Wrong email or password.";
   if (error.code?.startsWith("USER_ALREADY_EXISTS")) {
-    return "An account with this email already exists. Sign in instead.";
+    return "An account with this email already exists. Log in instead.";
   }
   if (error.status === 429) return "Too many tries. Wait a moment and try again.";
   if (error.status >= 400 && error.status < 500 && error.message) return error.message;
   return "Something went wrong. Please try again.";
 }
 
-// One form for /signin and /signup
+// One form for /login and /register
 export default function AuthForm({ mode }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [isPending, setIsPending] = useState(false);
-  const isSignUp = mode === "signup";
+  const isRegister = mode === "register";
   const text = TEXT[mode];
 
   async function handleSubmit(event) {
@@ -53,7 +53,7 @@ export default function AuthForm({ mode }) {
     setIsPending(true);
 
     try {
-      const result = isSignUp
+      const result = isRegister
         ? await authClient.signUp.email({ name: form.get("name").trim(), email, password })
         : await authClient.signIn.email({ email, password });
 
@@ -83,7 +83,7 @@ export default function AuthForm({ mode }) {
       <Card.Content>
         {/* method="post" keeps the password out of the URL if JavaScript hasn't loaded */}
         <Form method="post" className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          {isSignUp && (
+          {isRegister && (
             <TextField
               name="name"
               isRequired
@@ -109,13 +109,13 @@ export default function AuthForm({ mode }) {
             type="password"
             isRequired
             fullWidth
-            minLength={isSignUp ? 8 : undefined}
+            minLength={isRegister ? 8 : undefined}
             maxLength={128}
-            autoComplete={isSignUp ? "new-password" : "current-password"}
+            autoComplete={isRegister ? "new-password" : "current-password"}
           >
             <Label>Password</Label>
             <Input variant="secondary" />
-            {isSignUp && <Description>At least 8 characters</Description>}
+            {isRegister && <Description>At least 8 characters</Description>}
             <FieldError />
           </TextField>
 

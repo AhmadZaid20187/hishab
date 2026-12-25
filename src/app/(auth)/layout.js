@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 
-// Shared by /signin and /signup. Signed-in users go to the dashboard.
+// Shared by /login and /register. Signed-in users go to the dashboard.
 export default async function AuthLayout({ children }) {
   if (await getSession()) redirect("/dashboard");
 
