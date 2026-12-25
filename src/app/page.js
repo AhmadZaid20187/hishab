@@ -89,6 +89,15 @@ export default function HomePage() {
           ))}
         </ul>
       </section>
+
+      <footer className="border-t py-4 text-center text-sm">
+        <Link
+          href="/privacy"
+          className="inline-block py-2.5 text-muted underline underline-offset-4 hover:text-foreground"
+        >
+          Privacy
+        </Link>
+      </footer>
     </main>
   );
 }

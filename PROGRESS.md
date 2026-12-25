@@ -15,7 +15,9 @@
 - Safety: every query in src/queries calls requireUser() itself and no longer takes a userId
 - Rate limit: Better Auth keeps its counts in the "rateLimit" collection. It only limits in production
 - Logo: src/components/ui/Logo.js shows the app icon beside the name on the landing page, log in, register, sidebar and phone menu
+- Ready for Vercel: public /privacy page (src/app/privacy/page.js) linked from the landing page and register, no localhost URLs in the code, Better Auth reads BETTER_AUTH_URL and BETTER_AUTH_SECRET, and .env.example lists names only
 
 ## Later
 
+- Put the real contact email in src/app/privacy/page.js (CONTACT_EMAIL) before going live
 - Forgot password and email verification (both need an email sender)

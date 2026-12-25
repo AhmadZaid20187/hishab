@@ -7,10 +7,13 @@ import { client, db } from "@/lib/db";
 import { deleteUserData } from "@/lib/delete-user-data";
 import { PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
 
-// Better Auth server config. It reads BETTER_AUTH_SECRET and BETTER_AUTH_URL
-// from .env.local, and saves its data in the "user", "session", "account",
+// Better Auth server config. It saves its data in the "user", "session", "account",
 // "verification" and "rateLimit" collections.
 export const auth = betterAuth({
+  // From .env.local on your computer, and from the project settings on Vercel
+  baseURL: process.env.BETTER_AUTH_URL,
+  secret: process.env.BETTER_AUTH_SECRET,
+
   // Passing client turns on transactions, so sign up saves everything or nothing
   database: mongodbAdapter(db, { client }),
 

@@ -120,11 +120,27 @@ export default function AuthForm({ mode }) {
         </Form>
       </Card.Content>
 
-      <Card.Footer className="justify-center gap-1 text-sm">
-        <span className="text-muted">{text.question}</span>
-        <Link href={text.link.href} className="-my-2.5 py-2.5 font-medium underline underline-offset-4">
-          {text.link.label}
-        </Link>
+      <Card.Footer className="flex-col gap-3 text-sm">
+        <p>
+          <span className="text-muted">{text.question}</span>{" "}
+          <Link
+            href={text.link.href}
+            className="-my-2.5 inline-block py-2.5 font-medium underline underline-offset-4"
+          >
+            {text.link.label}
+          </Link>
+        </p>
+        {isRegister && (
+          <p className="text-center text-muted">
+            See what Hishab saves in{" "}
+            <Link
+              href="/privacy"
+              className="-my-2.5 inline-block py-2.5 underline underline-offset-4 hover:text-foreground"
+            >
+              Privacy
+            </Link>
+          </p>
+        )}
       </Card.Footer>
     </Card>
   );
