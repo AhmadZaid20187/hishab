@@ -1,16 +1,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
+import SummaryCard from "@/components/ui/SummaryCard";
 import { formatMoney, formatPercent } from "@/lib/format";
 import { formatShortMonth } from "@/lib/month";
-
-function Card({ title, value, children }) {
-  return (
-    <div className="min-w-0 rounded-2xl bg-surface p-4">
-      <h2 className="text-sm text-muted">{title}</h2>
-      <p className="mt-1 text-xl font-semibold tracking-tight wrap-anywhere">{value}</p>
-      <div className="mt-1 text-sm text-muted">{children}</div>
-    </div>
-  );
-}
 
 // Compared with the month before. A percentage of 0 doesn't exist, so a
 // previous month of 0 gets words instead.
@@ -46,32 +37,32 @@ export default function SummaryCards({ balance, current, previous }) {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Card title="Total balance" value={formatMoney(balance)}>
+      <SummaryCard title="Total balance" value={formatMoney(balance)}>
         All time
-      </Card>
-      <Card title="Income" value={formatMoney(income)}>
+      </SummaryCard>
+      <SummaryCard title="Income" value={formatMoney(income)}>
         <Change
           amount={income}
           previousAmount={previous.income}
           previousMonth={previous.month}
           isUpGood
         />
-      </Card>
-      <Card title="Expenses" value={formatMoney(expense)}>
+      </SummaryCard>
+      <SummaryCard title="Expenses" value={formatMoney(expense)}>
         <Change
           amount={expense}
           previousAmount={previous.expense}
           previousMonth={previous.month}
           isUpGood={false}
         />
-      </Card>
-      <Card title="Savings rate" value={income === 0 ? "–" : formatPercent(saved / income)}>
+      </SummaryCard>
+      <SummaryCard title="Savings rate" value={income === 0 ? "–" : formatPercent(saved / income)}>
         {income === 0
           ? "No income this month"
           : saved < 0
             ? `${formatMoney(-saved)} overspent`
             : `${formatMoney(saved)} saved`}
-      </Card>
+      </SummaryCard>
     </div>
   );
 }

@@ -27,6 +27,9 @@ export const CATEGORY_ICONS = [
   "freelance", "work", "savings", "investment", "gift", "other",
 ];
 
+// Shown when a category can't be found
+export const NO_CATEGORY = { name: "No category", icon: "other", color: "gray" };
+
 export const DEFAULT_CATEGORIES = [
   { type: "expense", name: "Food", icon: "food", color: "orange" },
   { type: "expense", name: "Transport", icon: "transport", color: "sky" },

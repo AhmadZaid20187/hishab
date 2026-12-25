@@ -1,10 +1,12 @@
 "use server";
 
 import { ObjectId } from "mongodb";
-import { refresh } from "next/cache";
 import { z } from "zod";
+import { getBudgetsCollection } from "@/lib/budgets-db";
 import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_NAME_MAX, CATEGORY_TYPES } from "@/lib/categories";
 import { getCategoriesCollection } from "@/lib/categories-db";
+import { formatMonth } from "@/lib/month";
+import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { getTransactionsCollection } from "@/lib/transactions-db";
 import { idSchema } from "@/lib/validation";
@@ -58,7 +60,7 @@ export async function createCategory(input) {
     return saveError(error, name);
   }
 
-  refresh();
+  refreshPages();
   return { ok: true };
 }
 
@@ -79,8 +81,32 @@ export async function updateCategory(input) {
     return saveError(error, name);
   }
 
-  refresh();
+  refreshPages();
   return { ok: true };
+}
+
+// "3 transactions and 2 budgets (latest: December 2026)", or "" when not in use
+async function getUsage(userId, categoryId) {
+  const [transactions, budgets] = await Promise.all([
+    getTransactionsCollection(),
+    getBudgetsCollection(),
+  ]);
+  const [transactionCount, budgetCount, latestBudget] = await Promise.all([
+    transactions.countDocuments({ userId, categoryId }),
+    budgets.countDocuments({ userId, categoryId }),
+    budgets.findOne({ userId, categoryId }, { sort: { month: -1 } }),
+  ]);
+
+  const parts = [];
+  if (transactionCount > 0) {
+    parts.push(`${transactionCount} ${transactionCount === 1 ? "transaction" : "transactions"}`);
+  }
+  if (latestBudget) {
+    // The month, because the budgets page shows one month at a time
+    const month = formatMonth(latestBudget.month);
+    parts.push(budgetCount === 1 ? `1 budget (${month})` : `${budgetCount} budgets (latest: ${month})`);
+  }
+  return parts.join(" and ");
 }
 
 export async function deleteCategory(id) {
@@ -90,12 +116,11 @@ export async function deleteCategory(id) {
 
   const _id = new ObjectId(parsed.data);
   try {
-    // A category in use can't be deleted, so no transaction loses its category
-    const transactions = await getTransactionsCollection();
-    const count = await transactions.countDocuments({ userId: user.id, categoryId: _id });
-    if (count > 0) {
+    // A category in use can't be deleted, so nothing loses its category
+    const usage = await getUsage(user.id, _id);
+    if (usage) {
       return {
-        error: `This category has ${count} ${count === 1 ? "transaction" : "transactions"}, so it can't be deleted. Move them to another category or delete them first.`,
+        error: `This category has ${usage}, so it can't be deleted. Move them to another category or delete them first.`,
       };
     }
 
@@ -107,6 +132,6 @@ export async function deleteCategory(id) {
     return { error: "Couldn't delete the category. Please try again." };
   }
 
-  refresh();
+  refreshPages();
   return { ok: true };
 }

@@ -52,3 +52,17 @@ export async function getTransactions(userId, filters, requestedPage) {
     })),
   };
 }
+
+// What a user spent in one month ("2026-12") in each category, biggest first:
+// [{ _id: categoryId, total }]
+export async function getExpensesByCategory(userId, month) {
+  const collection = await getTransactionsCollection();
+  return collection
+    .aggregate([
+      // Dates are text, and no date is after "-31" in its month
+      { $match: { userId, type: "expense", date: { $gte: `${month}-01`, $lte: `${month}-31` } } },
+      { $group: { _id: "$categoryId", total: { $sum: "$amount" } } },
+      { $sort: { total: -1, _id: 1 } },
+    ])
+    .toArray();
+}

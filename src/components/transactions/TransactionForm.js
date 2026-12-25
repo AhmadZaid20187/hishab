@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
-  Button, FieldError, Form, Input, InputGroup, Label, ListBox, Modal, Select, Spinner, TextField,
-  ToggleButton, ToggleButtonGroup,
+  Button, FieldError, Form, Input, Label, Modal, Spinner, TextField, ToggleButton, ToggleButtonGroup,
 } from "@heroui/react";
 import { createTransaction, updateTransaction } from "@/actions/transactions";
-import { MAX_DATE, MIN_DATE, amountToText, getLocalToday, isValidDate, parseAmount } from "@/lib/format";
+import CategorySelect from "@/components/categories/CategorySelect";
+import AmountField from "@/components/ui/AmountField";
+import { MAX_DATE, MIN_DATE, amountToText, getLocalToday, isValidDate } from "@/lib/format";
 import { NOTE_MAX } from "@/lib/transactions";
 
 // The inside of the add/edit modal. With a transaction it edits, without it adds.
@@ -71,50 +72,10 @@ export default function TransactionForm({ transaction, categories, onClose }) {
           </ToggleButton>
         </ToggleButtonGroup>
 
-        <TextField
-          value={amount}
-          onChange={setAmount}
-          isRequired
-          fullWidth
-          autoFocus
-          autoComplete="off"
-          inputMode="decimal"
-          validate={(value) => (value ? (parseAmount(value).error ?? null) : null)}
-        >
-          <Label>Amount</Label>
-          <InputGroup variant="secondary" fullWidth>
-            <InputGroup.Prefix>৳</InputGroup.Prefix>
-            <InputGroup.Input placeholder="0.00" />
-          </InputGroup>
-          <FieldError />
-        </TextField>
+        <AmountField label="Amount" value={amount} onChange={setAmount} />
 
         {options.length > 0 ? (
-          <Select
-            value={categoryId}
-            onChange={setCategoryId}
-            isRequired
-            fullWidth
-            variant="secondary"
-            placeholder="Choose a category"
-          >
-            <Label>Category</Label>
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <FieldError />
-            <Select.Popover>
-              <ListBox>
-                {options.map((category) => (
-                  <ListBox.Item key={category.id} id={category.id} textValue={category.name}>
-                    {category.name}
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
+          <CategorySelect categories={options} value={categoryId} onChange={setCategoryId} />
         ) : (
           <p className="text-sm text-muted">
             You have no {type} categories.{" "}

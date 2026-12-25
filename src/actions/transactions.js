@@ -1,28 +1,22 @@
 "use server";
 
 import { ObjectId } from "mongodb";
-import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CATEGORY_TYPES } from "@/lib/categories";
 import { getCategoriesCollection } from "@/lib/categories-db";
-import { isValidDate, parseAmount } from "@/lib/format";
+import { isValidDate } from "@/lib/format";
+import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
 import { NOTE_MAX } from "@/lib/transactions";
 import { getTransactionsCollection } from "@/lib/transactions-db";
-import { idSchema } from "@/lib/validation";
+import { amountSchema, idSchema } from "@/lib/validation";
 
 // Zod drops unknown fields, so a userId sent by the browser is never used.
 // Each action returns { ok: true } or { error: "message for the user" }.
 
 const createSchema = z.object({
   type: z.enum(CATEGORY_TYPES, "Choose income or expense."),
-  // The text the user typed, turned into poisha
-  amount: z.string("Enter an amount.").transform((text, context) => {
-    const { value, error } = parseAmount(text);
-    if (!error) return value;
-    context.addIssue({ code: "custom", message: error });
-    return z.NEVER;
-  }),
+  amount: amountSchema,
   categoryId: idSchema("Choose a category."),
   note: z
     .string("Enter the note as text.")
@@ -36,13 +30,6 @@ const updateSchema = createSchema.extend({ id: transactionId });
 
 const SAVE_ERROR = { error: "Couldn't save the transaction. Please try again." };
 const CATEGORY_ERROR = { error: "Choose one of your categories for this type." };
-
-// Shows the change on the page the user is on, and drops any copy of the
-// overview the browser has kept, because its totals have changed too.
-function refreshPages() {
-  revalidatePath("/dashboard");
-  refresh();
-}
 
 // The category must be this user's own and have the transaction's type
 async function isCategoryAllowed(userId, categoryId, type) {

@@ -1,13 +1,13 @@
 import "server-only";
+import { NO_CATEGORY } from "@/lib/categories";
 import { addMonths } from "@/lib/month";
 import { getTransactionsCollection } from "@/lib/transactions-db";
 import { getCategories } from "@/queries/categories";
+import { getExpensesByCategory } from "@/queries/transactions";
 
 const CHART_MONTHS = 6;
 const TOP_CATEGORIES = 5;
 const RECENT_COUNT = 5;
-
-const NO_CATEGORY = { name: "No category", icon: "other", color: "gray" };
 
 // Every pipeline starts with $match on userId, so nobody else's money is counted
 
@@ -33,16 +33,6 @@ function getTotalsByMonth(collection, userId, firstMonth, lastMonth) {
     .toArray();
 }
 
-function getExpensesByCategory(collection, userId, month) {
-  return collection
-    .aggregate([
-      { $match: { userId, type: "expense", date: { $gte: `${month}-01`, $lte: `${month}-31` } } },
-      { $group: { _id: "$categoryId", total: { $sum: "$amount" } } },
-      { $sort: { total: -1, _id: 1 } },
-    ])
-    .toArray();
-}
-
 function getRecent(collection, userId) {
   return collection
     .aggregate([
@@ -62,7 +52,7 @@ export async function getOverview(userId, month) {
   const [allTime, byMonth, byCategory, recent, categories] = await Promise.all([
     getTotalsByType(collection, userId),
     getTotalsByMonth(collection, userId, firstMonth, month),
-    getExpensesByCategory(collection, userId, month),
+    getExpensesByCategory(userId, month),
     getRecent(collection, userId),
     getCategories(userId),
   ]);

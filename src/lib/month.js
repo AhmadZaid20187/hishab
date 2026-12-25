@@ -19,7 +19,7 @@ export function getCurrentMonth(now = new Date()) {
   return `${get("year")}-${get("month")}`;
 }
 
-function isValidMonth(text) {
+export function isValidMonth(text) {
   return (
     typeof text === "string" &&
     /^\d{4}-(0[1-9]|1[0-2])$/.test(text) &&

@@ -2,11 +2,11 @@
 
 import { useOptimistic, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import MonthPicker from "@/components/overview/MonthPicker";
+import MonthPicker from "@/components/ui/MonthPicker";
 
 // The page heading and month picker. The rest of the page is passed in as
 // children, and fades while another month loads.
-export default function MonthView({ month, children }) {
+export default function MonthView({ title, description, month, children }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
@@ -24,8 +24,8 @@ export default function MonthView({ month, children }) {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-          <p className="mt-1 text-muted">Your money at a glance.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <p className="mt-1 text-muted">{description}</p>
         </div>
         <MonthPicker month={shownMonth} onChange={changeMonth} />
       </div>

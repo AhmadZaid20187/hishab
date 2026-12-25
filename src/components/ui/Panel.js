@@ -1,4 +1,4 @@
-// A white box with a heading, used for each part of the overview
+// A white box with a heading
 export default function Panel({ title, description, action, children }) {
   return (
     <section className="min-w-0 rounded-2xl bg-surface p-4 sm:p-5">

@@ -9,10 +9,9 @@ import TransactionFilters from "@/components/transactions/TransactionFilters";
 import TransactionForm from "@/components/transactions/TransactionForm";
 import TransactionList from "@/components/transactions/TransactionList";
 import ConfirmDelete from "@/components/ui/ConfirmDelete";
+import { NO_CATEGORY } from "@/lib/categories";
 import { formatDate, formatMoney } from "@/lib/format";
 import { toQueryString } from "@/lib/transaction-filters";
-
-const NO_CATEGORY = { name: "No category", icon: "other", color: "gray" };
 
 export default function TransactionsManager({ transactions, categories, filters, page, totalPages, total }) {
   const router = useRouter();
