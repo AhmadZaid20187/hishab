@@ -1,4 +1,5 @@
-import { getDb } from "@/lib/db";
+// Relative import with .js, because scripts/seed-demo.mjs runs this with plain Node
+import { getDb } from "./db.js";
 
 let indexPromise;
 

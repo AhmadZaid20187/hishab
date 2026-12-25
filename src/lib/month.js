@@ -1,7 +1,8 @@
 // Month helpers, used in the browser and on the server.
+// Relative import with .js, because scripts/seed-demo.mjs runs this with plain Node.
 // A month is "YYYY-MM" text, the first part of a transaction's date.
 
-import { MAX_DATE, MIN_DATE } from "@/lib/format";
+import { MAX_DATE, MIN_DATE } from "./format.js";
 
 export const MIN_MONTH = MIN_DATE.slice(0, 7);
 export const MAX_MONTH = MAX_DATE.slice(0, 7);
@@ -9,14 +10,20 @@ export const MAX_MONTH = MAX_DATE.slice(0, 7);
 const dhakaDate = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   month: "2-digit",
+  day: "2-digit",
   timeZone: "Asia/Dhaka",
 });
 
-// The month it is now in Bangladesh, whatever timezone the server is in
-export function getCurrentMonth(now = new Date()) {
+// The date it is now in Bangladesh ("2026-12-25"), whatever timezone the server is in
+export function getDhakaToday(now = new Date()) {
   const parts = dhakaDate.formatToParts(now);
   const get = (type) => parts.find((part) => part.type === type).value;
-  return `${get("year")}-${get("month")}`;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+// The month it is now in Bangladesh
+export function getCurrentMonth(now) {
+  return getDhakaToday(now).slice(0, 7);
 }
 
 export function isValidMonth(text) {

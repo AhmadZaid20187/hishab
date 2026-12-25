@@ -31,16 +31,17 @@ function Change({ amount, previousAmount, previousMonth, isUpGood }) {
   );
 }
 
-export default function SummaryCards({ balance, current, previous }) {
+// compact shows two cards in a row on phones too
+export default function SummaryCards({ balance, current, previous, compact = false }) {
   const { income, expense } = current;
   const saved = income - expense;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <SummaryCard title="Total balance" value={formatMoney(balance)}>
+    <div className={`grid sm:grid-cols-2 xl:grid-cols-4 ${compact ? "grid-cols-2 gap-3 sm:gap-4" : "gap-4"}`}>
+      <SummaryCard compact={compact} title="Total balance" value={formatMoney(balance)}>
         All time
       </SummaryCard>
-      <SummaryCard title="Income" value={formatMoney(income)}>
+      <SummaryCard compact={compact} title="Income" value={formatMoney(income)}>
         <Change
           amount={income}
           previousAmount={previous.income}
@@ -48,7 +49,7 @@ export default function SummaryCards({ balance, current, previous }) {
           isUpGood
         />
       </SummaryCard>
-      <SummaryCard title="Expenses" value={formatMoney(expense)}>
+      <SummaryCard compact={compact} title="Expenses" value={formatMoney(expense)}>
         <Change
           amount={expense}
           previousAmount={previous.expense}
@@ -56,7 +57,11 @@ export default function SummaryCards({ balance, current, previous }) {
           isUpGood={false}
         />
       </SummaryCard>
-      <SummaryCard title="Savings rate" value={income === 0 ? "–" : formatPercent(saved / income)}>
+      <SummaryCard
+        compact={compact}
+        title="Savings rate"
+        value={income === 0 ? "–" : formatPercent(saved / income)}
+      >
         {income === 0
           ? "No income this month"
           : saved < 0

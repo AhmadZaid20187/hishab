@@ -24,7 +24,8 @@ function SpendingTooltip({ active, payload }) {
   );
 }
 
-export default function SpendingChart({ spending, month }) {
+// stacked keeps the list under the donut on wide screens, for a tall, narrow card
+export default function SpendingChart({ spending, month, stacked = false }) {
   const total = spending.reduce((sum, { amount }) => sum + amount, 0);
   if (total === 0) {
     return (
@@ -41,7 +42,9 @@ export default function SpendingChart({ spending, month }) {
   }));
 
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">
+    <div
+      className={`flex flex-col items-center gap-4 sm:flex-row sm:gap-5 ${stacked ? "md:flex-col md:gap-4" : ""}`}
+    >
       {/* Hidden from screen readers: the list has the same numbers */}
       <div aria-hidden="true" className="relative size-40 shrink-0">
         <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -68,7 +71,7 @@ export default function SpendingChart({ spending, month }) {
         </ResponsiveContainer>
       </div>
 
-      <ul className="flex w-full min-w-0 flex-1 flex-col gap-2.5 text-sm">
+      <ul className={`flex w-full min-w-0 flex-1 flex-col gap-2.5 text-sm ${stacked ? "md:flex-none" : ""}`}>
         {slices.map(({ id, name, fill, amount, share }) => (
           <li key={id} className="flex items-center gap-2">
             <span

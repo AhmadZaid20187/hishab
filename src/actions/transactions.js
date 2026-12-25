@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { CATEGORY_TYPES } from "@/lib/categories";
 import { getCategoriesCollection } from "@/lib/categories-db";
+import { DEMO_ERROR, isDemoUser } from "@/lib/demo";
 import { isValidDate } from "@/lib/format";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
@@ -39,6 +40,7 @@ async function isCategoryAllowed(userId, categoryId, type) {
 
 export async function createTransaction(input) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = createSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -67,6 +69,7 @@ export async function createTransaction(input) {
 
 export async function updateTransaction(input) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = updateSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -91,6 +94,7 @@ export async function updateTransaction(input) {
 
 export async function deleteTransaction(id) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = transactionId.safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 

@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Skeleton } from "@heroui/react";
 import { ArrowUpDown, ChartPie, Gauge } from "lucide-react";
+import TryDemo from "@/components/demo/TryDemo";
 import DashboardPreview from "@/components/landing/DashboardPreview";
 import Logo from "@/components/ui/Logo";
+import { getDemoLogin, isDemoUser } from "@/lib/demo";
 import { getSession } from "@/lib/session";
 
 const FEATURES = [
@@ -24,9 +26,37 @@ const FEATURES = [
   },
 ];
 
+const GITHUB_URL = "https://github.com/AhmadZaid20187/hishab";
+
+// Demo visitors still get the Sign up button
+async function isLoggedIn() {
+  const session = await getSession();
+  return Boolean(session) && !isDemoUser(session.user);
+}
+
+async function HeaderLinks() {
+  if (await isLoggedIn()) {
+    return (
+      <Link href="/dashboard" className="button button--primary">
+        Go to dashboard
+      </Link>
+    );
+  }
+  return (
+    <>
+      <Link href="/login" className="button button--ghost">
+        Log in
+      </Link>
+      <Link href="/register" className="button button--primary">
+        Sign up
+      </Link>
+    </>
+  );
+}
+
 // Checking the session takes a moment, so the rest of the page doesn't wait for it
 async function HeroLinks() {
-  if (await getSession()) {
+  if (await isLoggedIn()) {
     return (
       <Link href="/dashboard" className="button button--primary button--lg">
         Go to dashboard
@@ -41,6 +71,7 @@ async function HeroLinks() {
       <Link href="/login" className="button button--tertiary button--lg">
         Log in
       </Link>
+      {getDemoLogin() && <TryDemo size="lg" />}
     </>
   );
 }
@@ -48,9 +79,16 @@ async function HeroLinks() {
 export default function HomePage() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8 lg:px-8">
-      <p className="text-xl font-semibold tracking-tight">
-        <Logo />
-      </p>
+      <header className="flex min-h-10 items-center justify-between gap-3">
+        <p className="text-xl font-semibold tracking-tight">
+          <Logo />
+        </p>
+        <nav aria-label="Account" className="flex gap-1 sm:gap-2">
+          <Suspense fallback={<Skeleton className="h-10 w-36 rounded-3xl" />}>
+            <HeaderLinks />
+          </Suspense>
+        </nav>
+      </header>
 
       <section className="py-14 text-center sm:py-20">
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
@@ -90,13 +128,19 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <footer className="border-t py-4 text-center text-sm">
+      <footer className="flex justify-center gap-6 border-t py-4 text-sm">
         <Link
           href="/privacy"
           className="inline-block py-2.5 text-muted underline underline-offset-4 hover:text-foreground"
         >
           Privacy
         </Link>
+        <a
+          href={GITHUB_URL}
+          className="inline-block py-2.5 text-muted underline underline-offset-4 hover:text-foreground"
+        >
+          GitHub
+        </a>
       </footer>
     </main>
   );

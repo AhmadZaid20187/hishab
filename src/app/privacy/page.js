@@ -58,6 +58,11 @@ export default function PrivacyPage() {
               address and the type of browser and device.
             </li>
             <li>
+              <strong className="font-medium">Demo visits:</strong> opening the demo is saved as a login
+              to the shared demo account, with your IP address and type of browser. Other demo visitors
+              can&apos;t see it.
+            </li>
+            <li>
               <strong className="font-medium">Tries:</strong> a short count of requests from an IP
               address, for example when logging in. It stops people from guessing passwords.
             </li>

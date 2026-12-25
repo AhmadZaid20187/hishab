@@ -35,15 +35,16 @@ export default function DashboardPreview() {
       >
         <div inert className="flex flex-col gap-4">
           <SummaryCards
+            compact
             balance={18425000}
             current={{ month, income: 5500000, expense }}
             previous={{ month: addMonths(month, -1), income: 5000000, expense: 3860000 }}
           />
           <div className="grid gap-4 md:grid-cols-2">
             <Panel title="Spending by category" description={formatMonth(month)}>
-              <SpendingChart spending={SPENDING} month={month} />
+              <SpendingChart spending={SPENDING} month={month} stacked />
             </Panel>
-            <div className="hidden md:block">
+            <div className="hidden md:grid">
               <Panel title="Budgets" description={formatMonth(month)}>
                 <div className="flex flex-col gap-4">
                   {BUDGETS.map((budget) => (

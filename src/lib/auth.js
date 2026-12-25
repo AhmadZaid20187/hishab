@@ -1,11 +1,17 @@
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { addDefaultCategories } from "@/lib/categories-db";
 import { client, db } from "@/lib/db";
 import { deleteUserData } from "@/lib/delete-user-data";
+import { DEMO_MESSAGE, isDemoUser } from "@/lib/demo";
 import { PASSWORD_MAX, PASSWORD_MIN, USER_NAME_MAX } from "@/lib/user";
+
+// All that a demo visitor's browser may ask Better Auth for. Everything else is
+// refused: changing the account, but also listing logins, which would show the
+// IP addresses of the other visitors.
+const DEMO_PATHS = ["/sign-in/email", "/sign-up/email", "/sign-out"];
 
 // Better Auth server config. It saves its data in the "user", "session", "account",
 // "verification" and "rateLimit" collections.
@@ -27,7 +33,10 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
       // An error here stops the account from being deleted
-      beforeDelete: (user) => deleteUserData(user.id),
+      beforeDelete: async (user) => {
+        if (isDemoUser(user)) throw new APIError("FORBIDDEN", { message: DEMO_MESSAGE });
+        await deleteUserData(user.id);
+      },
     },
   },
 
@@ -42,6 +51,13 @@ export const auth = betterAuth({
 
   hooks: {
     before: createAuthMiddleware(async (context) => {
+      // Our own server code has no request, and only reads the session
+      if (context.request && !DEMO_PATHS.includes(context.path)) {
+        const session = await getSessionFromCtx(context);
+        if (session && isDemoUser(session.user)) {
+          throw new APIError("FORBIDDEN", { message: DEMO_MESSAGE });
+        }
+      }
       // Better Auth allows deleting without a password for a day after login
       if (context.path === "/delete-user" && !context.body?.password) {
         throw new APIError("BAD_REQUEST", { message: "Enter your password." });

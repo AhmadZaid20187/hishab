@@ -4,6 +4,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { getBudgetsCollection } from "@/lib/budgets-db";
 import { getCategoriesCollection } from "@/lib/categories-db";
+import { DEMO_ERROR, isDemoUser } from "@/lib/demo";
 import { addMonths, formatMonth } from "@/lib/month";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
@@ -40,6 +41,7 @@ async function isCategoryAllowed(userId, categoryId) {
 
 export async function createBudget(input) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = createSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -65,6 +67,7 @@ export async function createBudget(input) {
 
 export async function updateBudget(input) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = updateSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -88,6 +91,7 @@ export async function updateBudget(input) {
 
 export async function deleteBudget(id) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = budgetId.safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -108,6 +112,7 @@ export async function deleteBudget(id) {
 // already have a budget this month keep it. Returns { ok, copied, skipped }.
 export async function copyLastMonthBudgets(input) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = monthSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 

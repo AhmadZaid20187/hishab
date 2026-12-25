@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getBudgetsCollection } from "@/lib/budgets-db";
 import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_NAME_MAX, CATEGORY_TYPES } from "@/lib/categories";
 import { getCategoriesCollection } from "@/lib/categories-db";
+import { DEMO_ERROR, isDemoUser } from "@/lib/demo";
 import { formatMonth } from "@/lib/month";
 import { refreshPages } from "@/lib/refresh-pages";
 import { requireUser } from "@/lib/session";
@@ -49,6 +50,7 @@ function saveError(error, name) {
 
 export async function createCategory(input) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = createSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -66,6 +68,7 @@ export async function createCategory(input) {
 
 export async function updateCategory(input) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = updateSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -111,6 +114,7 @@ async function getUsage(userId, categoryId) {
 
 export async function deleteCategory(id) {
   const user = await requireUser();
+  if (isDemoUser(user)) return DEMO_ERROR;
   const parsed = categoryId.safeParse(id);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
